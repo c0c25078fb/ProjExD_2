@@ -46,7 +46,14 @@ def gameover(screen: pg.Surface) -> None: #演習１：ゲームオーバー画�
     pg.display.update()
     time.sleep(5) 
     
-
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]: # 演習２：爆弾の画像と加速のリストを作成
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
          
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -57,7 +64,9 @@ def main():
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     
-   
+    bb_imgs, bb_accs = init_bb_imgs()   # 演習２：爆弾の画像と加速のリストを作成
+
+
     
     #爆弾の初期化
     bb_img = pg.Surface((20, 20)) #爆弾用の空のSurface
@@ -106,7 +115,14 @@ def main():
         
         bb_rct.move_ip(vx, vy)
         
-      
+        avx = vx*bb_accs[tmr//250]  # 演習２：爆弾の加速
+        avy = vy*bb_accs[tmr//250]
+        bb_img = bb_imgs[min(tmr//100, 9)]
+        bb_rct.move_ip(avx, avy) 
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+        bb_img.set_colorkey((0, 0, 0))
+
 
         
         yoko, tate = check_bound(bb_rct)
