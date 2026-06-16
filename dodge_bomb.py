@@ -2,6 +2,7 @@ import os
 import random
 import sys
 import pygame as pg
+import time
 
 
 WIDTH, HEIGHT = 1100, 650
@@ -27,7 +28,26 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
-        
+def gameover(screen: pg.Surface) -> None: #演習１：ゲームオーバー画面の表示
+    """
+    引数：画面Surface
+    戻り値：なし
+    """
+    bluck = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(bluck, (0, 0, 0), (0, 0, WIDTH, HEIGHT))
+    bluck.set_alpha(200)
+    fonto = pg.font.Font(None, 70)
+    text = fonto.render("Game Over", True, (255, 255, 255))
+    bluck.blit(text, (WIDTH//2 - text.get_width()//2, HEIGHT//2 - text.get_height()//2))
+    kk_img_2 = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    bluck.blit(kk_img_2, (WIDTH//2 - text.get_width()//2 - 60, HEIGHT//2 - text.get_height() + 20//2))
+    bluck.blit(kk_img_2, (WIDTH//2 - text.get_width()//2 + 275, HEIGHT//2 - text.get_height() + 20//2))
+    screen.blit(bluck, (0, 0))
+    pg.display.update()
+    time.sleep(5) 
+    
+
+         
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -36,6 +56,8 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    
+   
     
     #爆弾の初期化
     bb_img = pg.Surface((20, 20)) #爆弾用の空のSurface
@@ -54,7 +76,7 @@ def main():
             if event.type == pg.QUIT: 
                 return
         if kk_rct.colliderect(bb_rct): #こうかとんRectとばくだんRectが重なったら
-            print("ゲームオーバー")
+            gameover(screen) #演習１：ゲームオーバー画面の表示
             return
         screen.blit(bg_img, [0, 0]) 
 
@@ -74,6 +96,8 @@ def main():
                 sum_mv[0] += mv[0] #横方向の移動量
                 sum_mv[1] += mv[1] #縦方向の移動量
                 
+        
+                
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) #動きをなかったことにする
@@ -81,6 +105,10 @@ def main():
         
         
         bb_rct.move_ip(vx, vy)
+        
+      
+
+        
         yoko, tate = check_bound(bb_rct)
         if not yoko: #横方向にはみ出ていたら
             vx *= -1
