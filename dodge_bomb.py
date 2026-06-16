@@ -68,6 +68,18 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]: # 演習３：飛ぶ方�
         (5, -5): pg.transform.flip(pg.transform.rotozoom(pg.image.load("fig/3.png"), -45, 0.9), True, False)
     }
     return kk_dict
+
+def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float])-> tuple[float, float]:    # 演習４：追従型爆弾
+    dx = dst.centerx - org.centerx
+    dy = dst.centery - org.centery
+    current_norm = (dx**2 + dy**2) ** 0.5
+    target_norm = 50 ** 0.5
+    x_new = (dx / current_norm) * target_norm
+    y_new = (dy / current_norm) * target_norm
+    v_new = [-x_new, -y_new]
+    if current_norm < 300:
+        return current_xy
+    return v_new
          
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -131,6 +143,7 @@ def main():
         
         bb_rct.move_ip(vx, vy)
         
+        vx, vy = calc_orientation(kk_rct, bb_rct, (vx, vy))  # 演習４：追従型爆弾
         avx = vx*bb_accs[tmr//250]  # 演習２：爆弾の加速
         avy = vy*bb_accs[tmr//250]
         bb_img = bb_imgs[min(tmr//100, 9)]
