@@ -54,6 +54,20 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]: # 演習２：爆弾�
         bb_imgs.append(bb_img)
     bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
+
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]: # 演習３：飛ぶ方向に従ってこうかとん画像を切り替える
+    kk_dict = {
+        (0, 0): pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9),
+        (5, 0): pg.transform.flip(pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9), True, False),
+        (5, 5): pg.transform.flip(pg.transform.rotozoom(pg.image.load("fig/3.png"), 45, 0.9), True, False),
+        (0, 5): pg.transform.flip(pg.transform.rotozoom(pg.image.load("fig/3.png"), 90, 0.9), True, False),
+        (-5, 5): pg.transform.rotozoom(pg.image.load("fig/3.png"), 45, 0.9),
+        (-5, 0): pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9),
+        (-5, -5): pg.transform.rotozoom(pg.image.load("fig/3.png"), -45, 0.9),
+        (0, -5): pg.transform.flip(pg.transform.rotozoom(pg.image.load("fig/3.png"), -90, 0.9), True, False),
+        (5, -5): pg.transform.flip(pg.transform.rotozoom(pg.image.load("fig/3.png"), -45, 0.9), True, False)
+    }
+    return kk_dict
          
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -77,6 +91,7 @@ def main():
     bb_rct.centery = random.randint(0, HEIGHT) #縦初期座標
     vx, vy = +5, +5
     
+    kk_dict = get_kk_imgs() # 演習３：飛ぶ方向に従ってこうかとん画像を切り替える
     
     clock = pg.time.Clock()
     tmr = 0
@@ -105,6 +120,7 @@ def main():
                 sum_mv[0] += mv[0] #横方向の移動量
                 sum_mv[1] += mv[1] #縦方向の移動量
                 
+        kk_img = kk_dict[tuple(sum_mv)]
         
                 
         kk_rct.move_ip(sum_mv)
